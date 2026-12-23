@@ -2090,8 +2090,8 @@ const isDivWinner = (G, i) => { const st = standings(G), t = G.nfl.teams[i]; con
 const QZ = {
   form: {
     prompt: 'Which offensive formation is this?',
-    easy: ['I-Formation', 'Shotgun', 'Singleback', 'Empty Set'], mid: ['I-Formation', 'Shotgun', 'Singleback', 'Empty Set', 'Pistol', 'Pro Set'],
-    all: ['I-Formation', 'Shotgun', 'Singleback', 'Empty Set', 'Pistol', 'Pro Set', 'Wishbone', 'Goal Line'],
+    easy: ['I-Formation', 'Shotgun', 'Singleback', 'Empty Set'], mid: ['I-Formation', 'Shotgun', 'Singleback', 'Empty Set', 'Pistol', 'Pro Set', 'Trips'],
+    all: ['I-Formation', 'Shotgun', 'Singleback', 'Empty Set', 'Pistol', 'Pro Set', 'Wishbone', 'Goal Line', 'Trips'],
     why: {
       'I-Formation': 'A fullback and a halfback line up in a straight line behind the quarterback, who is under center. It is built for power running.',
       'Shotgun': 'The quarterback stands several yards behind the center and takes a long snap. It gives more time to read the defense and throw.',
@@ -2100,6 +2100,7 @@ const QZ = {
       'Pistol': 'The quarterback lines up about four yards back with the running back directly behind him. It mixes the zone run with play action.',
       'Pro Set': 'Two running backs split behind the quarterback, one on each side. It is a balanced, traditional look.',
       'Wishbone': 'Three backs line up in a Y shape behind the quarterback. It is a run-heavy option formation.',
+      'Trips': 'Three receivers bunch up on one side of the formation. It stretches the defense and gives the quarterback several quick options.',
       'Goal Line': 'Extra tight ends and two backs crowd the line. It is a short-yardage look built to push the ball over.',
     },
   },
@@ -2115,9 +2116,10 @@ const QZ = {
   },
   cov: {
     prompt: 'Which pass coverage is shown?',
-    easy: ['Cover 2', 'Cover 3'], mid: ['Cover 2', 'Cover 3', 'Cover 4'], all: ['Cover 0', 'Cover 2', 'Cover 3', 'Cover 4'],
+    easy: ['Cover 2', 'Cover 3'], mid: ['Cover 1', 'Cover 2', 'Cover 3', 'Cover 4'], all: ['Cover 0', 'Cover 1', 'Cover 2', 'Cover 3', 'Cover 4'],
     why: {
       'Cover 0': 'Every defender is in man coverage with no deep safety. It is usually paired with a blitz, so it is high risk and high reward.',
+      'Cover 1': 'Every defender covers a man, with one safety deep in the middle as a last line of defense. It is man coverage with a safety net.',
       'Cover 2': 'Two safeties each cover a deep half of the field, and five defenders cover the underneath zones. It is weakest down the middle.',
       'Cover 3': 'Three defenders split the deep field into thirds and four defenders cover underneath. It is weak on the sidelines near the corners.',
       'Cover 4': 'Four defenders each cover a deep quarter of the field. It is strong against deep passes and weaker on short routes.',
@@ -2125,7 +2127,7 @@ const QZ = {
   },
   route: {
     prompt: 'What is this receiver route called?',
-    easy: ['Go', 'Slant', 'Curl', 'Out'], mid: ['Go', 'Slant', 'Curl', 'Out', 'Post', 'Corner'], all: ['Go', 'Slant', 'Curl', 'Out', 'Post', 'Corner', 'Dig', 'Comeback'],
+    easy: ['Go', 'Slant', 'Curl', 'Out'], mid: ['Go', 'Slant', 'Curl', 'Out', 'Post', 'Corner', 'Hitch', 'Fade'], all: ['Go', 'Slant', 'Curl', 'Out', 'Post', 'Corner', 'Dig', 'Comeback', 'Hitch', 'Fade', 'Flat', 'Seam', 'Wheel'],
     why: {
       'Go': 'The receiver runs straight down the field as fast as possible. It is the classic deep route.',
       'Slant': 'A quick route that cuts diagonally toward the middle after two or three steps. It beats man coverage and blitzes.',
@@ -2133,6 +2135,11 @@ const QZ = {
       'Out': 'The receiver runs upfield, then makes a sharp cut toward the sideline. It stops the clock when caught.',
       'Post': 'The receiver runs upfield, then cuts diagonally toward the goalposts. It is a deep route down the middle.',
       'Corner': 'The receiver runs upfield, then cuts diagonally toward the sideline corner. It splits the safety and the corner.',
+      'Hitch': 'The receiver sprints about five yards, then stops and turns back to the quarterback. It is a quick, safe throw against soft coverage.',
+      'Fade': 'The receiver releases toward the sideline and runs up the edge. The quarterback throws it high to the corner where only the receiver can reach it.',
+      'Flat': 'A short route to the sideline, just past the line of scrimmage. It pulls the defense wide and is often run by a back or tight end.',
+      'Seam': 'The receiver runs straight up the field between the safeties and the linebackers. It attacks the gap in a zone defense.',
+      'Wheel': 'The receiver breaks out toward the sideline, then curves upfield like a wheel. It often beats a linebacker covering a back.',
       'Dig': 'The receiver runs upfield, then cuts flat across the middle at about a right angle. Also called an in route.',
       'Comeback': 'The receiver runs deep, then breaks back toward the sideline and the quarterback. It beats a defender who is backpedaling.',
     },
@@ -2147,17 +2154,83 @@ const QZ = {
       'D Gap': 'The D gap is outside the tight end, toward the edge.',
     },
   },
+  opos: {
+    prompt: 'Which offensive position is the highlighted player?',
+    easy: ['Quarterback', 'Halfback', 'Wide Receiver', 'Center'], mid: ['Quarterback', 'Halfback', 'Fullback', 'Wide Receiver', 'Center', 'Tight End'],
+    all: ['Quarterback', 'Halfback', 'Fullback', 'Wide Receiver', 'Center', 'Tight End', 'Guard', 'Tackle'],
+    why: {
+      'Quarterback': 'The quarterback takes the snap, hands off or throws, and runs the offense.',
+      'Halfback': 'The halfback, also called the running back, lines up deepest in the backfield and carries the ball.',
+      'Fullback': 'The fullback lines up in front of the halfback and is mainly a lead blocker.',
+      'Wide Receiver': 'Wide receivers line up near the sideline and run routes to catch passes.',
+      'Center': 'The center is in the middle of the offensive line and snaps the ball to the quarterback.',
+      'Tight End': 'The tight end lines up next to the tackle. He blocks like a lineman and catches passes like a receiver.',
+      'Guard': 'Guards line up on either side of the center and protect the quarterback and open running lanes.',
+      'Tackle': 'Tackles are on the outside ends of the offensive line. The left tackle often protects the quarterback\'s blind side.',
+    },
+  },
+  dpos: {
+    prompt: 'Which defensive position is the highlighted player?',
+    easy: ['Cornerback', 'Safety', 'Defensive End', 'Middle Linebacker'], mid: ['Cornerback', 'Safety', 'Defensive End', 'Middle Linebacker', 'Defensive Tackle'],
+    all: ['Cornerback', 'Safety', 'Defensive End', 'Middle Linebacker', 'Defensive Tackle', 'Outside Linebacker'],
+    why: {
+      'Cornerback': 'Cornerbacks line up wide and cover the receivers near the sideline.',
+      'Safety': 'Safeties play deep, the last line of defense against long passes and breakaway runs.',
+      'Defensive End': 'Defensive ends line up on the outside of the line. They rush the passer and set the edge against runs.',
+      'Middle Linebacker': 'The middle linebacker is in the center of the second level. He reads the offense and calls out the defense.',
+      'Defensive Tackle': 'Defensive tackles line up inside, taking on blockers to stop the run and push the pocket.',
+      'Outside Linebacker': 'Outside linebackers line up on the edges of the second level. They rush, cover backs and stop runs to the outside.',
+    },
+  },
+  rule: { prompt: 'Football rules check', easy: [], mid: [], all: [], why: {} },
 };
-const CAMP_TYPES = { QB: ['cov', 'form', 'front'], RB: ['gap', 'form', 'cov'], WR: ['route', 'cov', 'form'] };
+const RULES = [
+  { l: 0, p: 'How many points is a touchdown worth before the extra point?', a: '6', w: ['3', '7', '2', '5'], why: 'A touchdown is worth six points. The team then tries for one or two more.' },
+  { l: 0, p: 'How many points is a safety worth?', a: '2', w: ['1', '3', '6', '4'], why: 'A safety is two points, scored when the offense is tackled in its own end zone.' },
+  { l: 0, p: 'How many points is a field goal worth?', a: '3', w: ['2', '6', '1', '4'], why: 'A kicked field goal through the uprights is worth three points.' },
+  { l: 0, p: 'How many downs does the offense get to gain 10 yards?', a: '4', w: ['3', '5', '6', '2'], why: 'The offense gets four downs to gain ten yards. If it does, it earns a new set of downs.' },
+  { l: 0, p: 'How many players per team are on the field for a play?', a: '11', w: ['9', '10', '12', '13'], why: 'Each team plays with eleven players on the field.' },
+  { l: 0, p: 'What is a sack?', a: 'A tackle of the quarterback behind the line of scrimmage', w: ['A pass that is dropped', 'A fumble out of bounds', 'A tackle on a kickoff'], why: 'A sack is when the defense takes down the quarterback behind the line of scrimmage before he can throw.' },
+  { l: 0, p: 'Why would a quarterback spike the ball?', a: 'To stop the clock', w: ['To score points', 'To reset the down', 'To challenge a call'], why: 'Spiking the ball throws it into the ground so the clock stops. It costs a down but saves time.' },
+  { l: 0, p: 'What is a pick-six?', a: 'An interception returned for a touchdown', w: ['A six-yard sack', 'A kickoff return for a score', 'A six-man blitz'], why: 'A pick-six is when a defender intercepts a pass and runs it back for a touchdown.' },
+  { l: 0, p: 'How many yards is a false start penalty?', a: '5', w: ['10', '15', '0'], why: 'A false start, when an offensive player moves before the snap, costs five yards.' },
+  { l: 0, p: 'How many yards is an offside penalty on the defense?', a: '5', w: ['10', '15', '1'], why: 'Offside, when a defender is past the line when the ball is snapped, costs five yards.' },
+  { l: 0, p: 'What is a Hail Mary?', a: 'A long desperation pass into the end zone', w: ['A fake punt', 'A quarterback sneak', 'A short pass to the flat'], why: 'A Hail Mary is a long prayer of a pass, usually thrown at the end of a half when the offense needs a big play.' },
+  { l: 1, p: 'How many yards is an offensive holding penalty?', a: '10', w: ['5', '15', '20'], why: 'Offensive holding costs ten yards and replays the down.' },
+  { l: 1, p: 'How many yards is a roughing the passer penalty?', a: '15 and an automatic first down', w: ['5 and loss of down', '10 only', '15 only'], why: 'Roughing the passer is a 15-yard penalty with an automatic first down for the offense.' },
+  { l: 1, p: 'In the NFL, how long is the play clock after the previous play ends?', a: '40 seconds', w: ['25 seconds', '30 seconds', '45 seconds'], why: 'The NFL play clock starts at 40 seconds after a play ends, and 25 seconds after certain stoppages.' },
+  { l: 1, p: 'In the NFL, a two-point conversion is snapped from which yard line?', a: 'The 2-yard line', w: ['The 1-yard line', 'The 3-yard line', 'The 5-yard line'], why: 'The NFL snaps two-point tries from the two-yard line. College uses the three-yard line.' },
+  { l: 1, p: 'Which players are eligible to catch a forward pass?', a: 'Backs, tight ends and wide receivers', w: ['Only wide receivers', 'Any offensive lineman', 'Only backs and linemen'], why: 'Players in the backfield and on the ends of the line can catch passes. Interior linemen wearing numbers 50 to 79 are ineligible.' },
+  { l: 1, p: 'What does a fair catch signal mean on a punt?', a: 'The returner cannot run and cannot be hit', w: ['The kick is a touchback', 'The punt must be re-kicked', 'The returner can run only five yards'], why: 'A fair catch means the returner waves an arm, catches the ball and does not advance. The defense cannot tackle him.' },
+  { l: 1, p: 'How many forward passes can the offense throw on one play?', a: 'One, from behind the line of scrimmage', w: ['Two', 'Unlimited', 'One, from anywhere'], why: 'Only one forward pass per play is allowed, and it must be thrown from behind the line of scrimmage.' },
+  { l: 1, p: 'When does the two-minute warning happen?', a: 'With two minutes left in each half', w: ['Only in the fourth quarter', 'Before the kickoff', 'With two minutes left in overtime'], why: 'The NFL pauses the game at the two-minute mark of the second and fourth quarters.' },
+  { l: 1, p: 'In the NFL, how many timeouts does each team get per half?', a: '3', w: ['2', '4', '5'], why: 'Each team has three timeouts in each half.' },
+  { l: 2, p: 'In the NFL, what is the penalty for defensive pass interference?', a: 'A spot foul and an automatic first down', w: ['5 yards and an automatic first down', 'A flat 15 yards', 'Loss of down for the offense'], why: 'In the NFL, defensive pass interference is a spot foul. The ball goes to where the foul happened, with an automatic first down.' },
+  { l: 2, p: 'At least how many offensive players must be on the line of scrimmage at the snap?', a: '7', w: ['5', '9', '11'], why: 'The offense must have seven players on the line of scrimmage. That is why you see splits of five linemen plus two others.' },
+  { l: 2, p: 'What is the penalty for defensive holding in the NFL?', a: '5 yards and an automatic first down', w: ['10 yards', '15 yards', '5 yards, no first down'], why: 'Defensive holding is a five-yard penalty with an automatic first down for the offense.' },
+];
+const CAMP_MAIN = { QB: 'cov', RB: 'gap', WR: 'route' };
+const CAMP_POOL = ['form', 'front', 'cov', 'route', 'gap', 'opos', 'dpos', 'rule'];
 const genCamp = (G) => {
   G.quizSeen = G.quizSeen || {};
-  const lv = G.lv === 'HS' ? 'easy' : G.lv === 'COL' ? 'mid' : 'all';
-  return CAMP_TYPES[G.player.pos].map(t => {
-    const Q = QZ[t], pool = Q[lv], key = (v) => t + ':' + v, seen = (v) => G.quizSeen[key(v)] || 0;
-    const min = Math.min(...pool.map(seen)), v = pick(pool.filter(x => seen(x) === min));
+  const li = G.lv === 'HS' ? 0 : G.lv === 'COL' ? 1 : 2, lv = ['easy', 'mid', 'all'][li];
+  const main = CAMP_MAIN[G.player.pos], tc = (t) => G.quizSeen['T:' + t] || 0;
+  const extra = []; let pool = CAMP_POOL.filter(t => t !== main);
+  while (extra.length < 2) { const m = Math.min(...pool.map(tc)), c = pick(pool.filter(t => tc(t) === m)); extra.push(c); pool = pool.filter(t => t !== c); }
+  const types = [main, ...extra].sort(() => rnd() - 0.5);
+  return types.map(t => {
+    G.quizSeen['T:' + t] = tc(t) + 1;
+    if (t === 'rule') {
+      const ok = RULES.map((r, i) => ({ r, i })).filter(x => x.r.l <= li), seen = (x) => G.quizSeen['rule:' + x.i] || 0, m = Math.min(...ok.map(seen)), c = pick(ok.filter(x => seen(x) === m));
+      G.quizSeen['rule:' + c.i] = seen(c) + 1;
+      const opts = [c.r.a, ...c.r.w.slice().sort(() => rnd() - 0.5).slice(0, 3)].sort(() => rnd() - 0.5);
+      return { t, v: c.r.a, o: opts, a: opts.indexOf(c.r.a), side: 1, p: c.r.p, why: c.r.why };
+    }
+    const Q = QZ[t], pl = Q[lv], key = (v) => t + ':' + v, seen = (v) => G.quizSeen[key(v)] || 0;
+    const min = Math.min(...pl.map(seen)), v = pick(pl.filter(x => seen(x) === min));
     G.quizSeen[key(v)] = seen(v) + 1;
-    const opts = [v, ...Q.all.filter(x => x !== v).sort(() => rnd() - 0.5).slice(0, 3)].sort(() => rnd() - 0.5);
-    return { t, v, o: opts, a: opts.indexOf(v), side: chance(0.5) ? 1 : -1 };
+    const others = Q.all.filter(x => x !== v).sort(() => rnd() - 0.5), opts = [v, ...others.slice(0, 3)].sort(() => rnd() - 0.5);
+    return { t, v, o: opts, a: opts.indexOf(v), side: chance(0.5) ? 1 : -1, k: Math.floor(rnd() * 2) };
   });
 };
 const newCamp = (G) => { G.season.camp = { done: false, i: -1, ans: [], qs: genCamp(G) }; };
@@ -3418,6 +3491,7 @@ const FORM_DRAW = {
   'Pro Set': () => [...sol(), TE('te', 210, 104), W('w1', 30, 104), W('w2', 270, 104), QB(114), sdot('hb', 122, 138, SV.off, 'HB'), sdot('fb', 178, 138, SV.off, 'FB')],
   'Empty Set': () => [...sol(), W('w1', 30, 104), W('w2', 70, 112), W('w3', 230, 112), W('w4', 270, 104), TE('te', 210, 104), QB(136)],
   'Wishbone': () => [...sol(), TE('te', 210, 104), TE('te2', 90, 104), W('w2', 270, 104), QB(114), sdot('fb', 150, 130, SV.off, 'FB'), sdot('h1', 118, 148, SV.off, 'HB'), sdot('h2', 182, 148, SV.off, 'HB')],
+  'Trips': () => [...sol(), W('w1', 30, 104), W('w2', 240, 104), W('w3', 262, 112), W('w4', 284, 104), QB(136), sdot('hb', 180, 136, SV.off, 'HB')],
   'Goal Line': () => [...sol(), TE('te', 210, 104), TE('te2', 90, 104), QB(114), sdot('fb', 150, 130, SV.off, 'FB'), sdot('hb', 150, 146, SV.off, 'HB')],
 };
 const FRONT_POS = {
@@ -3436,6 +3510,10 @@ const covDraw = (v) => {
     ...dl, sx('l1', 130, 74), sx('l2', 170, 74), sx('c1', 40, 50), sx('c2', 260, 50), sx('s1', 150, 30), sx('s2', 80, 78), ...recv];
   if (v === 'Cover 4') return [0, 1, 2, 3].map(i => zr('d' + i, 2 + i * 75, 8, 71, 44, '1/4')).concat([0, 1, 2].map(i => zr('u' + i, 2 + i * 100, 58, 96, 28)),
     [...dl, sx('l1', 125, 74), sx('l2', 175, 74), sx('c1', 40, 48), sx('c2', 260, 48), sx('s1', 110, 34), sx('s2', 190, 34), ...recv]);
+  if (v === 'Cover 1') {
+    const m1 = [[32, 92, 30, 104], [268, 92, 270, 104], [80, 96, 75, 112], [222, 96, 225, 112]];
+    return [zr('d1', 100, 8, 100, 44, '1 deep'), ...dl, ...m1.map((m, i) => h('line', { key: 'ln' + i, x1: m[0], y1: m[1], x2: m[2], y2: m[3], stroke: SV.def, strokeDasharray: '2 2', opacity: 0.8 })), ...m1.map((m, i) => sx('m' + i, m[0], m[1])), sx('l1', 125, 74), sx('l2', 175, 74), sx('l3', 150, 72), sx('s1', 150, 30), ...recv];
+  }
   const men = [[32, 92, 30, 104], [268, 92, 270, 104], [80, 96, 75, 112], [222, 96, 225, 112]];
   return [...dl, ...men.map((m, i) => h('line', { key: 'ln' + i, x1: m[0], y1: m[1], x2: m[2], y2: m[3], stroke: SV.def, strokeDasharray: '2 2', opacity: 0.8 })), ...men.map((m, i) => sx('m' + i, m[0], m[1])), sx('l1', 125, 74), sx('l2', 175, 74), sx('l3', 150, 60), ...recv,
     h('text', { key: 'nb', x: 150, y: 28, textAnchor: 'middle', fontSize: 9, fill: '#fecaca' }, 'No deep safety')];
@@ -3443,10 +3521,23 @@ const covDraw = (v) => {
 const routePts = (v, sxp, o) => {
   const p = (dx, y) => [sxp + o * dx, y];
   return ({ 'Go': [p(0, 104), p(0, 20)], 'Slant': [p(0, 104), p(0, 94), p(-46, 56)], 'Curl': [p(0, 104), p(0, 46), p(-10, 60)], 'Out': [p(0, 104), p(0, 62), p(44, 62)],
-    'Post': [p(0, 104), p(0, 72), p(-58, 24)], 'Corner': [p(0, 104), p(0, 72), p(44, 26)], 'Dig': [p(0, 104), p(0, 62), p(-62, 62)], 'Comeback': [p(0, 104), p(0, 38), p(14, 56)] })[v];
+    'Post': [p(0, 104), p(0, 72), p(-58, 24)], 'Corner': [p(0, 104), p(0, 72), p(44, 26)], 'Dig': [p(0, 104), p(0, 62), p(-62, 62)], 'Comeback': [p(0, 104), p(0, 38), p(14, 56)],
+    'Hitch': [p(0, 104), p(0, 74), p(-4, 82)], 'Fade': [p(0, 104), p(10, 60), p(16, 22)], 'Flat': [p(0, 104), p(10, 100), p(46, 96)], 'Seam': [p(0, 104), p(-16, 60), p(-22, 22)], 'Wheel': [p(0, 104), p(26, 96), p(40, 70), p(42, 22)] })[v];
 };
+const hl = (k, x, y) => h('g', { key: k }, h('circle', { cx: x, cy: y, r: 11.5, fill: 'none', stroke: '#fde68a', strokeWidth: 2 }), sdot(k + 'd', x, y, SV.gold, '?'));
+const OP_XY = { 'Quarterback': [[150, 114]], 'Halfback': [[150, 150]], 'Fullback': [[150, 132]], 'Center': [[150, 104]], 'Guard': [[130, 104], [170, 104]], 'Tackle': [[110, 104], [190, 104]], 'Tight End': [[210, 104]], 'Wide Receiver': [[30, 104], [270, 104]] };
+const DP_XY = { 'Defensive End': [[115, 92], [185, 92]], 'Defensive Tackle': [[137, 92], [163, 92]], 'Middle Linebacker': [[150, 72]], 'Outside Linebacker': [[120, 74], [180, 74]], 'Cornerback': [[35, 78], [265, 78]], 'Safety': [[110, 40], [190, 40]] };
+const ALL_OFF = [[110, 104], [130, 104], [150, 104], [170, 104], [190, 104], [210, 104], [30, 104], [270, 104], [150, 114], [150, 132], [150, 150]];
+const ALL_DEF = [[115, 92], [137, 92], [163, 92], [185, 92], [120, 74], [150, 72], [180, 74], [35, 78], [265, 78], [110, 40], [190, 40]];
+const ruleDiagram = () => h('svg', { viewBox: '0 0 300 110', role: 'img', 'aria-label': 'Football field', style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: '#0b2a1f' } },
+  [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => h('line', { key: 'v' + i, x1: 30 + i * 30, x2: 30 + i * 30, y1: 0, y2: 110, stroke: '#fff', opacity: i % 2 ? 0.08 : 0.2 })),
+  ['10', '20', '30', '40', '50', '40', '30', '20', '10'].map((n, i) => h('text', { key: 'n' + i, x: 30 + i * 30, y: 86, textAnchor: 'middle', fontSize: 11, fill: '#fff', opacity: 0.35 }, n)),
+  h('path', { d: 'M266 18v38h30V18M281 56v40', fill: 'none', stroke: SV.gold, strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round'}), h('ellipse', { cx: 150, cy: 46, rx: 12, ry: 7, fill: '#92400e', stroke: '#fde68a' }), h('path', { d: 'M143 46h14M147 43v6M150 43v6M153 43v6', stroke: '#fde68a', strokeWidth: 1 }));
 const QDiagram = ({ q }) => {
   const { t, v, side } = q;
+  if (t === 'rule') return ruleDiagram();
+  if (t === 'opos') { const xy = OP_XY[v][q.k % OP_XY[v].length]; return sfield([...ALL_OFF.filter(p => p[0] !== xy[0] || p[1] !== xy[1]).map((p, i) => sdot('o' + i, p[0], p[1], SV.off, null, 0.8)), hl('hl', xy[0], xy[1])], 'Highlighted offensive player'); }
+  if (t === 'dpos') { const xy = DP_XY[v][q.k % DP_XY[v].length]; return sfield([...sol(0.5), sdot('qb', 150, 114, SV.gold, 'QB', 0.5), ...ALL_DEF.filter(p => p[0] !== xy[0] || p[1] !== xy[1]).map((p, i) => sx('x' + i, p[0], p[1])), hl('hl', xy[0], xy[1])], 'Highlighted defensive player'); }
   if (t === 'form') return sfield(FORM_DRAW[v](), v + ' formation');
   if (t === 'front') return sfield([...sol(0.55), sdot('qb', 150, 114, SV.gold, 'QB', 0.55), ...FRONT_POS[v].map((p, i) => sx('x' + i, p[0], p[1]))], v + ' defense');
   if (t === 'cov') return sfield(covDraw(v), v);
@@ -3469,9 +3560,9 @@ const CampModal = ({ G, act }) => {
     btns = [Btn({ key: 'go', cls: 'pri', onClick: () => act(() => { C.i = 0; }) }, 'Enter the film room'), Btn({ key: 'sk', onClick: () => act(() => skipCamp(G)) }, 'Skip camp')];
   } else if (i < 3) {
     const q = C.qs[i], ans = C.ans[i], done = ans != null;
-    body = D('div', D('kick', `QUESTION ${i + 1} OF 3`), D('p', QZ[q.t].prompt), h(QDiagram, { q }),
+    body = D('div', D('kick', `QUESTION ${i + 1} OF 3`), D('p', q.p || QZ[q.t].prompt), h(QDiagram, { q }),
       D({ className: 'col', style: { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 } }, q.o.map((o, j) => Btn({ key: j, cls: done ? (j === q.a ? 'pri' : j === ans ? 'ghost' : 'ghost') : '', disabled: done, onClick: () => act(() => { C.ans[i] = j; }) }, o + (done && j === q.a ? '  ✓' : done && j === ans ? '  ✗' : '')))),
-      done && D({ className: 'banner ' + (ans === q.a ? '' : 'red'), style: { marginTop: 10 } }, D('b', null, ans === q.a ? 'Correct. ' : `Not quite, it is ${q.v}. `), QZ[q.t].why[q.v]));
+      done && D({ className: 'banner ' + (ans === q.a ? '' : 'red'), style: { marginTop: 10 } }, D('b', null, ans === q.a ? 'Correct. ' : `Not quite, the answer is ${q.v}. `), q.why || QZ[q.t].why[q.v]));
     btns = done ? [Btn({ key: 'nx', cls: 'pri', onClick: () => act(() => { if (i === 2) finishCamp(G); else C.i = i + 1; }) }, i === 2 ? 'See result' : 'Next question')] : [];
   } else {
     const n = C.n, msg = ['Rough day in the film room. The coaches question your preparation.', 'The coaches wanted more. You lose a little ground.', 'A solid showing. The coaches notice.', 'Perfect. The coaches are impressed with your football IQ.'][n];
